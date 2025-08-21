@@ -1,0 +1,193 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Java code snippets from Coding with Introvert's vlogs, including HackerRank solutions and projects.">
+    <title>Code Snippets | Coding with Introvert</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Source+Code+Pro&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1><img src="logo.png.jpg" alt="Coding with Introvert Logo" class="logo"> Coding with Introvert</h1>
+            <p class="tagline">Beginner-Friendly Java Tutorials & HackerRank Solutions</p>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="vlogs.html">Vlogs</a></li>
+                <li><a href="code.html">Code Snippets</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section class="code-snippets">
+            <h2>Java Code Snippets from My Vlogs</h2>
+            <p>Here are code snippets from my videos. Click 'Copy Code' to copy. Add new snippets when you upload a new video with code.</p>
+            <div class="code-card" id="java-strings">
+                <h3>HackerRank Java Strings (Day 1)</h3>
+                <pre><code class="language-java" id="code-java-strings">// Your Java Strings code here. Replace with actual code from the video.
+import java.util.*; 
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String A = sc.next();
+        String B = sc.next();
+        System.out.println(A.length() + B.length());
+        System.out.println(A.compareTo(B) > 0 ? "Yes" : "No");
+        System.out.println(A.substring(0, 1).toUpperCase() + A.substring(1) + " " + B.substring(0, 1).toUpperCase() + B.substring(1));
+    }
+}</code></pre>
+                <button onclick="copyCode('code-java-strings')">Copy Code</button>
+                <p>From <a href="vlogs.html">Java Strings Vlog</a>.</p>
+            </div>
+            <div class="code-card" id="java-calendar">
+                <h3>Java Calendar Class (Day 2)</h3>
+                <pre><code class="language-java" id="code-java-calendar">// Your Java Calendar code here. Replace with actual code from the video.
+import java.util.Calendar;
+
+public class Solution {
+    public static String findDay(int month, int day, int year) {
+        Calendar cal = Calendar.getInstance();
+        cal.set(year, month - 1, day);
+        String[] days = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
+        return days[cal.get(Calendar.DAY_OF_WEEK) - 1];
+    }
+}</code></pre>
+                <button onclick="copyCode('code-java-calendar')">Copy Code</button>
+                <p>From <a href="vlogs.html">Java Calendar Vlog</a>.</p>
+            </div>
+            <div class="code-card" id="java-currency">
+                <h3>Java Currency Formatter (Day 3)</h3>
+                <pre><code class="language-java" id="code-java-currency">// Your Java Currency Formatter code here. Replace with actual code from the video.
+import java.util.*;
+import java.text.*;
+
+public class Solution {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        double payment = scanner.nextDouble();
+        scanner.close();
+        
+        NumberFormat us = NumberFormat.getCurrencyInstance(Locale.US);
+        NumberFormat india = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        NumberFormat china = NumberFormat.getCurrencyInstance(Locale.CHINA);
+        NumberFormat france = NumberFormat.getCurrencyInstance(Locale.FRANCE);
+        
+        System.out.println("US: " + us.format(payment));
+        System.out.println("India: " + india.format(payment));
+        System.out.println("China: " + china.format(payment));
+        System.out.println("France: " + france.format(payment));
+    }
+}</code></pre>
+                <button onclick="copyCode('code-java-currency')">Copy Code</button>
+                <p>From <a href="vlogs.html">Java Currency Vlog</a>.</p>
+            </div>
+            <div class="code-card" id="todo-list">
+                <h3>Building a To-Do List App in Java</h3>
+                <pre><code class="language-java" id="code-todo-list">// Your To-Do List code here. Replace with actual code from the video.
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class ToDoList {
+    static ArrayList<String> tasks = new ArrayList<>();
+    static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n1. Add Task\n2. View Tasks\n3. Delete Task\n4. Exit");
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+            switch (choice) {
+                case 1: addTask(); break;
+                case 2: viewTasks(); break;
+                case 3: deleteTask(); break;
+                case 4: System.exit(0);
+            }
+        }
+    }
+
+    static void addTask() {
+        System.out.print("Enter task: ");
+        tasks.add(scanner.nextLine());
+        System.out.println("Task added.");
+    }
+
+    static void viewTasks() {
+        for (int i = 0; i < tasks.size(); i++) {
+            System.out.println((i + 1) + ". " + tasks.get(i));
+        }
+    }
+
+    static void deleteTask() {
+        viewTasks();
+        System.out.print("Enter task number to delete: ");
+        tasks.remove(scanner.nextInt() - 1);
+        System.out.println("Task deleted.");
+    }
+}</code></pre>
+                <button onclick="copyCode('code-todo-list')">Copy Code</button>
+                <p>From <a href="vlogs.html">To-Do List Vlog</a>.</p>
+            </div>
+            <!-- Add new code card here when you upload a new video with code. Copy the structure above, replace id, title, code, and vlog link. -->
+            <!-- Example: 
+            <div class="code-card" id="new-project">
+                <h3>New Project Title</h3>
+                <pre><code class="language-java" id="code-new-project">// New code here</code></pre>
+                <button onclick="copyCode('code-new-project')">Copy Code</button>
+                <p>From <a href="vlogs.html">New Vlog</a>.</p>
+            </div>
+            -->
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Coding with Introvert. Subscribe on <a href="https://www.youtube.com/@coding_with_introvert">YouTube</a> | Follow on <a href="https://x.com/YOUR_X_HANDLE">X</a> | GitHub: <a href="https://github.com/YOUR_GITHUB_USERNAME">YOUR_GITHUB_USERNAME</a></p>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

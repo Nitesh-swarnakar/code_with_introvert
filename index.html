@@ -1,0 +1,85 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official website for Coding with Introvert YouTube channel. Learn Java tutorials, get code snippets, and watch vlogs.">
+    <title>Coding with Introvert | Java Coding Tutorials</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Source+Code+Pro&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1><img src="logo.png.jpg" alt="Coding with Introvert Logo" class="logo"> Coding with Introvert</h1>
+            <p class="tagline">Beginner-Friendly Java Tutorials & HackerRank Solutions</p>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="vlogs.html">Vlogs</a></li>
+                <li><a href="code.html">Code Snippets</a></li>
+                <li><a href="about.html">About</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section class="hero">
+            <h2>Welcome to Coding with Introvert</h2>
+            <p>Explore my Java coding tutorials, HackerRank solutions, and projects. Inspired by IIT challenges, perfect for beginners. Watch vlogs, copy code, and learn step-by-step!</p>
+            <a href="vlogs.html" class="btn">Watch Vlogs</a>
+            <a href="code.html" class="btn">Get Code</a>
+        </section>
+        <section class="featured">
+            <h2>Featured Vlog: Building a To-Do List App in Java</h2>
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/YOUR_TODO_VIDEO_ID" title="To-Do List App" frameborder="0" allowfullscreen></iframe>
+            <p>A simple Java project to manage tasks. <a href="code.html#todo-list">Get the code here!</a></p>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Coding with Introvert. Subscribe on <a href="https://www.youtube.com/@coding_with_introvert">YouTube</a> | Follow on <a href="https://x.com/YOUR_X_HANDLE">X</a> | GitHub: <a href="https://github.com/YOUR_GITHUB_USERNAME">YOUR_GITHUB_USERNAME</a></p>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
